@@ -1,0 +1,67 @@
+# docker-compose.yml — Level 1 infrastructure (Redpanda + Console + Postgres).
+#
+# WHAT IS REDPANDA?
+# A single-container, Kafka-API-compatible broker. Any Kafka client (our Go
+# services) talks to it exactly as if it were Apache Kafka, but you only run one
+# container instead of a whole cluster.
+#
+# WHAT IS REDPANDA CONSOLE?
+# A web UI (like a GUI for Kafka). Open http://localhost:8080 to SEE topics,
+# messages, and consumer-group offsets visually. This is your "x-ray" for the
+# whole pipeline.
+#
+# TWO LISTENERS (important!):
+#   - OUTSIDE://9092  -> for your Go services running on the host (localhost:9092)
+#   - PLAINTEXT://29092 -> for the Console container to reach Redpanda internally
+services:
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 1G
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+    ports:
+      - "9092:9092"   # Kafka API for host Go services
+      - "9644:9644"   # Redpanda admin/metrics (optional)
+    networks:
+      - poc
+
+  console:
+    image: redpandadata/console:latest
+    depends_on:
+      - redpanda
+    environment:
+      # Console talks to Redpanda over the internal PLAINTEXT listener.
+      KAFKA_BROKERS: redpanda:29092
+    ports:
+      - "8080:8080"  # <-- open http://localhost:8080
+    networks:
+      - poc
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: poc
+    ports:
+      - "5432:5432"  # <-- Go alerts service connects to localhost:5432
+    networks:
+      - poc
+
+networks:
+  poc:
+    driver: bridge
