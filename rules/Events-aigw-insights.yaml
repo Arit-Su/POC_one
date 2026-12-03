@@ -1,0 +1,24 @@
+# Events-aigw-insights.yaml
+#
+# WHAT IS THIS FILE?
+# A "mapping rule" for the mini-flink transformer. It tells the transformer:
+#   - which raw topic to read from        (source_topic)
+#   - which transformed topic to write to (target_topic)
+#   - which event_type this rule handles  (event_type)
+#   - how to rename/copy fields           (map:  "source.dot.path" -> "target.dot.path")
+#
+# The `map` is the heart of a transformer: it reshapes the payload. In Level 1
+# every mapping is an IDENTITY copy (src == dst) so the data passes through
+# unchanged — this keeps the happy path easy to follow. Level 3 will change the
+# keys (backendobjectid / activitykind) to reproduce the real field-name bug.
+rules:
+  - event_type: aigw_session_activity
+    source_topic: raw-aigw-insights
+    target_topic: transformed-aigw-insights
+    map:
+      resource.id: resource.id
+      resource.type: resource.type
+      resource.name: resource.name
+      initiated_by.id: initiated_by.id
+      server_object_id: server_object_id
+      activity_kind: activity_kind

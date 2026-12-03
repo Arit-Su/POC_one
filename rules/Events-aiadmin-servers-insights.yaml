@@ -1,0 +1,13 @@
+# Events-aiadmin-servers-insights.yaml
+#
+# Same idea as the aigw file, but for the "server updated" event.
+# This is the rule that drives the Level 1 happy path (server_update).
+rules:
+  - event_type: server_update
+    source_topic: jumpcloud.aiadmin.servers
+    target_topic: transformed-aiadmin-servers
+    map:
+      resource.id: resource.id
+      resource.type: resource.type
+      resource.name: resource.name
+      changes: changes

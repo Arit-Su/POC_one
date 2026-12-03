@@ -1,0 +1,41 @@
+# ---- Go ----
+# Compiled binaries / build output
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/bin/
+/build/
+# Go workspace / vendor (keep deps out of the POC repo)
+vendor/
+
+# ---- Node / Vite (Vue frontend) ----
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# ---- Environment / secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Editor / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Test / coverage ----
+*.out
+coverage/
